@@ -15,10 +15,4 @@ router.post("/login", asyncHandler(login));
 router.post("/refresh", asyncHandler(refreshToken));
 router.post("/logout", asyncHandler(logout));
 
-// router.post(
-//   "/:id/simulate",
-//   protect,
-//   authorizeRoles("ADMIN"),
-//   asyncHandler(startSimulation)
-// );
 export default router;
