@@ -1,0 +1,2 @@
+-- AlterTable
+ALTER TABLE "Ball" ADD COLUMN     "batterRuns" INTEGER NOT NULL DEFAULT 0;

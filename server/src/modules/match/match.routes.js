@@ -4,8 +4,12 @@ import {
   createMatch,
   getAllMatches,
   getMatchById,
-  startInnings,
 } from "./match.controller.js";
+
+import {
+  simulateMatch,
+  stopMatchSimulation,
+} from "../../simulator/simulator.controller.js";
 
 import { protect, authorizeRoles } from "../../middleware/auth.middleware.js";
 
@@ -24,10 +28,17 @@ router.post(
 );
 
 router.post(
-  "/:id/innings/start",
+  "/:id/simulate",
   protect,
   authorizeRoles("ADMIN"),
-  startInnings
+  simulateMatch
+);
+
+router.post(
+  "/:id/simulate/stop",
+  protect,
+  authorizeRoles("ADMIN"),
+  stopMatchSimulation
 );
 
 export default router;

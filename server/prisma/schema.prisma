@@ -74,7 +74,7 @@ model Match {
   createdBy    User?       @relation(fields: [createdById], references: [id], onDelete: SetNull)
 
   innings      Innings[]
-
+  balls Ball[]
   createdAt    DateTime    @default(now())
   updatedAt    DateTime    @updatedAt
 
@@ -95,11 +95,84 @@ model Innings {
 
   status        InningsStatus @default(UPCOMING)
 
+  striker       String?
+  nonStriker    String?
+  currentBowler String?
+
+  nextBatterIndex   Int     @default(2)
+
+  bowlerOvers       Json    @default("{}")
+  lastOverBowler    String?
+  
   match         Match         @relation(fields: [matchId], references: [id], onDelete: Cascade)
+
+  balls Ball[]
 
   createdAt     DateTime      @default(now())
   updatedAt     DateTime      @updatedAt
 
   @@unique([matchId, inningsNumber])
   @@index([matchId])
+}
+
+enum ExtraType {
+  NONE
+  WIDE
+  NO_BALL
+  BYE
+  LEG_BYE
+}
+
+enum WicketType {
+  BOWLED
+  CAUGHT
+  LBW
+  RUN_OUT
+  STUMPED
+  HIT_WICKET
+  OTHER
+}
+
+model Ball {
+  id            String    @id @default(cuid())
+
+  matchId       String
+  inningsId     String
+
+  // Match-wide increasing sequence
+  seq           Int
+
+  // 1-based over and delivery position
+  overNumber    Int
+  ballInOver    Int
+
+  batter        String
+  bowler        String
+
+  // Batter runs
+  runs          Int       @default(0)
+
+  batterRuns Int @default(0)
+  
+  // Extra runs
+  extras        Int       @default(0)
+  extraType     ExtraType @default(NONE)
+
+  // Total runs added to scoreboard
+  totalRuns     Int
+
+  isLegal       Boolean   @default(true)
+
+  isWicket      Boolean   @default(false)
+  wicketType    WicketType?
+  dismissedBatter String?
+
+  innings       Innings   @relation(fields: [inningsId], references: [id], onDelete: Cascade)
+  match         Match     @relation(fields: [matchId], references: [id], onDelete: Cascade)
+
+  createdAt     DateTime  @default(now())
+
+  @@unique([matchId, seq])
+  @@index([matchId, seq])
+  @@index([inningsId, seq])
 }

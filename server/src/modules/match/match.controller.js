@@ -62,6 +62,7 @@ export const getMatchById = asyncHandler(async (req, res) => {
 });
 
 
+
 export const startInnings = asyncHandler(async (req, res) => {
   const validation = startInningsSchema.safeParse(req.body);
 
@@ -77,9 +78,11 @@ export const startInnings = asyncHandler(async (req, res) => {
     validation.data.battingTeam
   );
 
-  return res
-    .status(201)
-    .json(
-      new ApiResponse(201, innings, "Innings started successfully")
-    );
+  return res.status(201).json(
+    new ApiResponse(
+      201,
+      innings,
+      "Innings started successfully"
+    )
+  );
 });

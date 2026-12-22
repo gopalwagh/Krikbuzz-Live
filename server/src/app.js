@@ -10,6 +10,7 @@ import errorMiddleware from "./middleware/error.middleware.js";
 
 import authRoutes from "./modules/auth/auth.routes.js";
 import matchRoutes from "./modules/match/match.routes.js";
+import scoringRoutes  from "./modules/scoring/scoring.routes.js";
 
 const app = express();
 
@@ -52,6 +53,7 @@ app.get(
 
 app.use("/api/auth", authRoutes);
 app.use("/api/matches", matchRoutes);
+app.use("/api/matches", scoringRoutes);
 
 app.use(errorMiddleware);
 
