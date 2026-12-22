@@ -9,7 +9,7 @@ import { ApiError, ApiResponse, asyncHandler } from "./utils/api.utils.js";
 import errorMiddleware from "./middleware/error.middleware.js";
 
 import authRoutes from "./modules/auth/auth.routes.js";
-import { success } from "zod";
+import matchRoutes from "./modules/match/match.routes.js";
 
 const app = express();
 
@@ -51,6 +51,7 @@ app.get(
 );
 
 app.use("/api/auth", authRoutes);
+app.use("/api/matches", matchRoutes);
 
 app.use(errorMiddleware);
 

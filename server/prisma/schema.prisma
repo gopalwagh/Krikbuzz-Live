@@ -20,6 +20,7 @@ model User {
   passwordHash String
   role         UserRole       @default(FAN)
   refreshTokens RefreshToken[]
+  createdMatches Match[]
   createdAt    DateTime       @default(now())
   updatedAt    DateTime       @updatedAt
 }
@@ -36,4 +37,69 @@ model RefreshToken {
 
   @@index([userId])
   @@index([expiresAt])
+}
+
+enum MatchStatus {
+  SCHEDULED
+  LIVE
+  COMPLETED
+  ABANDONED
+}
+
+enum InningsStatus {
+  UPCOMING
+  LIVE
+  COMPLETED
+}
+
+model Match {
+  id           String      @id @default(cuid())
+  teamA        String
+  teamB        String
+  teamAShort   String
+  teamBShort   String
+  venue        String
+  matchType    String      @default("T20")
+  oversLimit   Int         @default(20)
+
+  status         MatchStatus @default(SCHEDULED)
+  currentInnings Int         @default(1)
+
+  winner       String?
+  resultText   String?
+  startedAt    DateTime?
+  endedAt      DateTime?
+
+  createdById  String?     @db.Uuid
+  createdBy    User?       @relation(fields: [createdById], references: [id], onDelete: SetNull)
+
+  innings      Innings[]
+
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  @@index([status, createdAt])
+}
+
+model Innings {
+  id            String        @id @default(cuid())
+  matchId       String
+  inningsNumber Int
+
+  battingTeam   String
+  bowlingTeam   String
+
+  totalRuns     Int           @default(0)
+  wickets       Int           @default(0)
+  legalBalls    Int           @default(0)
+
+  status        InningsStatus @default(UPCOMING)
+
+  match         Match         @relation(fields: [matchId], references: [id], onDelete: Cascade)
+
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  @@unique([matchId, inningsNumber])
+  @@index([matchId])
 }
