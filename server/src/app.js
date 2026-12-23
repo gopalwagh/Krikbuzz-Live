@@ -12,6 +12,7 @@ import authRoutes from "./modules/auth/auth.routes.js";
 import matchRoutes from "./modules/match/match.routes.js";
 import scoringRoutes  from "./modules/scoring/scoring.routes.js";
 import predictionRoutes from "./modules/prediction/prediction.routes.js";
+import chatRoutes from "./modules/chat/chat.routes.js";
 
 const app = express();
 
@@ -56,6 +57,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/matches", matchRoutes);
 app.use("/api/matches", scoringRoutes);
 app.use("/api/matches", predictionRoutes);
+app.use("/api/matches", chatRoutes);
 
 app.use(errorMiddleware);
 
