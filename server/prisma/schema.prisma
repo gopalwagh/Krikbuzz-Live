@@ -19,6 +19,7 @@ model User {
   email        String         @unique
   passwordHash String
   role         UserRole       @default(FAN)
+  predictions Prediction[]
   refreshTokens RefreshToken[]
   createdMatches Match[]
   createdAt    DateTime       @default(now())
@@ -61,7 +62,7 @@ model Match {
   venue        String
   matchType    String      @default("T20")
   oversLimit   Int         @default(20)
-
+  predictions Prediction[]
   status         MatchStatus @default(SCHEDULED)
   currentInnings Int         @default(1)
 
@@ -103,6 +104,9 @@ model Innings {
 
   bowlerOvers       Json    @default("{}")
   lastOverBowler    String?
+  
+  predictionOpenUntil DateTime?
+  predictionOverNumber Int?
   
   match         Match         @relation(fields: [matchId], references: [id], onDelete: Cascade)
 
@@ -175,4 +179,29 @@ model Ball {
   @@unique([matchId, seq])
   @@index([matchId, seq])
   @@index([inningsId, seq])
+}
+
+enum PredictionBucket {
+  LOW_0_5
+  MID_6_10
+  HIGH_11_PLUS
+}
+
+model Prediction {
+  id            String           @id @default(cuid())
+  userId        String           @db.Uuid
+  matchId       String
+  inningsNumber Int
+  overNumber    Int
+  bucket        PredictionBucket
+  points        Int              @default(0)
+  settledAt     DateTime?
+  createdAt     DateTime         @default(now())
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  match Match @relation(fields: [matchId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, matchId, inningsNumber, overNumber])
+  @@index([matchId, inningsNumber, overNumber])
+  @@index([userId, points])
 }

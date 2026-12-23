@@ -2,6 +2,7 @@
 import prisma from "../../config/prisma.js";
 import { ApiError } from "../../utils/api.utils.js";;
 import { getSquad } from "../../simulator/squads.js";
+import { settleOverPredictions} from "../prediction/prediction.service.js";
 
 export const createBallService = async (matchId, data) => {
   return await prisma.$transaction(async (tx) => {
@@ -233,6 +234,19 @@ export const createBallService = async (matchId, data) => {
       },
     });
 
+    // Settle predictions after over completion
+    let predictionSettlement = null;
+
+    if (overCompleted) {
+      predictionSettlement = await settleOverPredictions(
+        tx,
+        matchId,
+        innings.id,
+        innings.inningsNumber,
+        overNumber
+      );
+    }
+
     // Check second innings target
     let matchCompleted = false;
 
@@ -296,6 +310,7 @@ export const createBallService = async (matchId, data) => {
       ball,
       innings: updatedInnings,
       inningsCompleted,
+      predictionSettlement,
       overCompleted,
       matchCompleted,
     };

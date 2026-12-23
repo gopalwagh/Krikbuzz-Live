@@ -3,6 +3,7 @@ import { ApiError } from "../utils/api.utils.js";
 
 import { createBallService } from "../modules/scoring/scoring.service.js";
 import { startInningsService } from "../modules/match/match.service.js";
+import { openPredictionWindowService } from "../modules/prediction/prediction.service.js";
 
 import { generateDelivery } from "./simulator.generator.js";
 import { broadcastToMatch } from "../websocket/websocket.manager.js";
@@ -76,7 +77,18 @@ const runSimulation = async (matchId) => {
         break;
       }
 
-      await wait(3000);
+      // Open prediction window after a completed over
+      if (result.overCompleted && !result.inningsCompleted) {
+        await openPredictionWindowService(
+          matchId,
+          result.innings.id
+        );
+
+        // Give fans 10 seconds to predict the next over
+        await wait(10000);
+      } else {
+        await wait(3000);
+      }
     } catch (error) {
       console.error(`Simulation error for ${matchId}:`, error);
       break;
