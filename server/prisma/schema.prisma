@@ -169,6 +169,7 @@ model Ball {
   totalRuns     Int
 
   isLegal       Boolean   @default(true)
+  commentary Commentary?
 
   isWicket      Boolean   @default(false)
   wicketType    WicketType?
@@ -221,4 +222,21 @@ model ChatMessage {
 
   @@index([matchId, createdAt])
   @@index([userId, createdAt])
+}
+
+enum CommentaryStatus {
+  PENDING
+  COMPLETED
+  FAILED
+}
+
+model Commentary {
+  id        String           @id @default(cuid())
+  ballId    String           @unique
+  content   String?          @db.Text
+  status    CommentaryStatus @default(PENDING)
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+
+  ball Ball @relation(fields: [ballId], references: [id], onDelete: Cascade)
 }

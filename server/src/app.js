@@ -13,9 +13,9 @@ import matchRoutes from "./modules/match/match.routes.js";
 import scoringRoutes  from "./modules/scoring/scoring.routes.js";
 import predictionRoutes from "./modules/prediction/prediction.routes.js";
 import chatRoutes from "./modules/chat/chat.routes.js";
+import aiRoutes from "./modules/ai/ai.routes.js";
 
 const app = express();
-
 
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -58,6 +58,7 @@ app.use("/api/matches", matchRoutes);
 app.use("/api/matches", scoringRoutes);
 app.use("/api/matches", predictionRoutes);
 app.use("/api/matches", chatRoutes);
+app.use("/api/matches", aiRoutes);
 
 app.use(errorMiddleware);
 

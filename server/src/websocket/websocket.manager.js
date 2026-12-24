@@ -1,6 +1,6 @@
 const matchClients = new Map();
 
-export const addClient = (matchId, ws) => {
+export const addClient = (matchId, ws,since =0) => {
   if (!matchClients.has(matchId)) {
     matchClients.set(matchId, new Set());
   }
@@ -9,7 +9,7 @@ export const addClient = (matchId, ws) => {
     ws,
     replaying: true,
     buffer: [],
-    lastSeq: 0,
+    lastSeq: since,
   };
 
   matchClients.get(matchId).add(client);
@@ -32,11 +32,21 @@ export const removeClient = (matchId, client) => {
 export const sendEvent = (client, event) => {
   if (client.ws.readyState !== 1) return;
 
-  if (event.seq <= client.lastSeq) return;
+  // Sequence handling only for ball events
+  if (event.type === "ball") {
+    if (!Number.isInteger(event.seq)) return;
 
+    if (event.seq <= client.lastSeq) return;
+
+    client.ws.send(JSON.stringify(event));
+    client.lastSeq = event.seq;
+    return;
+  }
+
+  // Chat and commentary events don't modify lastSeq
   client.ws.send(JSON.stringify(event));
-  client.lastSeq = event.seq;
 };
+
 
 export const broadcastToMatch = (matchId, event) => {
   const clients = matchClients.get(matchId);
@@ -54,13 +64,28 @@ export const broadcastToMatch = (matchId, event) => {
   }
 };
 
+
 export const finishReplay = (client) => {
-  client.buffer.sort((a, b) => a.seq - b.seq);
+  const bufferedEvents = [...client.buffer];
 
-  for (const event of client.buffer) {
-    sendEvent(client, event);
+  try {
+    const ballEvents = bufferedEvents
+      .filter((event) => event.type === "ball")
+      .sort((a, b) => a.seq - b.seq);
+
+    for (const event of ballEvents) {
+      sendEvent(client, event);
+    }
+
+    const otherEvents = bufferedEvents.filter(
+      (event) => event.type !== "ball"
+    );
+
+    for (const event of otherEvents) {
+      sendEvent(client, event);
+    }
+  } finally {
+    client.buffer = [];
+    client.replaying = false;
   }
-
-  client.buffer = [];
-  client.replaying = false;
 };

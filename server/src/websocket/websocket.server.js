@@ -46,8 +46,7 @@ export const initializeWebSocket = (server) => {
       }
 
       // Subscribe first. New events are buffered during replay.
-      client = addClient(matchId, ws);
-      client.lastSeq = since;
+      client = addClient(matchId, ws, since);
 
       ws.on("close", () => {
         removeClient(matchId, client);

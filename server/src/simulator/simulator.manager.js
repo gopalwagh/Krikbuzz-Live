@@ -4,6 +4,7 @@ import { ApiError } from "../utils/api.utils.js";
 import { createBallService } from "../modules/scoring/scoring.service.js";
 import { startInningsService } from "../modules/match/match.service.js";
 import { openPredictionWindowService } from "../modules/prediction/prediction.service.js";
+import { generateCommentary } from "../modules/ai/commentary.service.js";
 
 import { generateDelivery } from "./simulator.generator.js";
 import { broadcastToMatch } from "../websocket/websocket.manager.js";
@@ -72,6 +73,19 @@ const runSimulation = async (matchId) => {
         seq: result.ball.seq,
         data: result.ball,
       });
+
+      generateCommentary(result.ball.id)
+        .then((commentary) => {
+          if (!commentary) return;
+
+          broadcastToMatch(matchId, {
+            type: "commentary",
+            data: commentary,
+          });
+        })
+        .catch((error) => {
+          console.error("Commentary background task failed:", error);
+        });
 
       if (result.matchCompleted) {
         break;
