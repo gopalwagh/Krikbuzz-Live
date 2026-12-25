@@ -68,7 +68,13 @@ export const detectQuestionIntent = (question) => {
 
   return (
     questionIntents.find(({ keywords }) =>
-      keywords.some((keyword) => normalizedQuestion.includes(keyword))
+      keywords.some((keyword) => {
+        if (keyword.length <= 2) {
+          return new RegExp(`\\b${keyword}\\b`, "i").test(normalizedQuestion);
+        }
+
+        return normalizedQuestion.includes(keyword);
+      })
     )?.intent || null
   );
 };
