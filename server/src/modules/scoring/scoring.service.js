@@ -87,12 +87,13 @@ export const createBallService = async (matchId, data) => {
     const ballInOver = (innings.legalBalls % 6) + 1;
 
     // Generate match-wide sequence number
-    const lastBall = await tx.ball.aggregate({
+    const lastBall = await tx.ball.findFirst({
       where: { matchId },
-      _max: { seq: true },
+      orderBy: { seq: "desc" },
+      select: { seq: true },
     });
 
-    const seq = (lastBall._max.seq || 0) + 1;
+    const seq = (lastBall?.seq || 0) + 1;
 
     // Wicket dismissal: simulator currently dismisses striker
     const dismissedBatter = data.isWicket ? striker : null;
@@ -203,9 +204,12 @@ export const createBallService = async (matchId, data) => {
     if (overCompleted && !inningsCompleted) {
       const availableBowlers = bowlingSquad.bowlers.filter(
         (player) =>
-          player !== bowler &&
-          (bowlerOvers[player] || 0) < 4
+          player !== bowler 
       );
+      nextBowler =
+      availableBowlers.length > 0
+      ? availableBowlers[0]
+      : bowler;
 
       if (!availableBowlers.length) {
         throw new ApiError(400, "No eligible bowler available");
@@ -314,6 +318,9 @@ export const createBallService = async (matchId, data) => {
       overCompleted,
       matchCompleted,
     };
+  },{
+    maxWait: 10000,
+    timeout: 15000,
   });
 };
 

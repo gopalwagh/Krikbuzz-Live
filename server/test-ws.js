@@ -1,5 +1,5 @@
 const ws = new WebSocket(
-  "ws://localhost:5000/ws?matchId=demo&since=0"
+  "ws://localhost:5000/ws?matchId=cmy2m1tvy0000tkvdfi7govd2&since=33"
 );
 
 ws.onopen = () => console.log("WebSocket Connected");
