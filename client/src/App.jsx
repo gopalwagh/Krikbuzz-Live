@@ -1,11 +1,19 @@
+import { useEffect } from 'react';
+import { useDispatch } from 'react-redux';
+import { BrowserRouter } from 'react-router-dom';
+import AppRoutes from './routes/AppRoutes';
+import { restoreSession } from './features/auth/authSlice';
 
-import './App.css'
+export default function App() {
+  const dispatch = useDispatch();
 
-function App() {
-  
-  return  (<>
-  <h1 className='text-blue-300 bg-amber-400'> hello guys</h1>  
-  </>)
+  useEffect(() => {
+    dispatch(restoreSession());
+  }, [dispatch]);
+
+  return (
+    <BrowserRouter>
+      <AppRoutes />
+    </BrowserRouter>
+  );
 }
-
-export default App
