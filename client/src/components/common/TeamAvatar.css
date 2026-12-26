@@ -1,0 +1,29 @@
+.team-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-full);
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: 0.02em;
+  flex-shrink: 0;
+  border: 1.5px solid rgba(255, 255, 255, 0.14);
+}
+
+.team-avatar.sm {
+  width: 28px;
+  height: 28px;
+  font-size: 0.65rem;
+}
+
+.team-avatar.md {
+  width: 36px;
+  height: 36px;
+  font-size: 0.75rem;
+}
+
+.team-avatar.lg {
+  width: 48px;
+  height: 48px;
+  font-size: 0.9rem;
+}
