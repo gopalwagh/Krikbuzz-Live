@@ -12,6 +12,7 @@ import {
 } from "../../simulator/simulator.controller.js";
 
 import { protect, authorizeRoles } from "../../middleware/auth.middleware.js";
+import { demoSupervisorController } from "./demoSupervisor.controller.js";
 
 const router = Router();
 
@@ -40,5 +41,7 @@ router.post(
   authorizeRoles("ADMIN"),
   stopMatchSimulation
 );
+
+router.get("/internal/demo-supervisor", demoSupervisorController);
 
 export default router;
