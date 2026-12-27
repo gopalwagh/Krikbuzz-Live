@@ -18,6 +18,8 @@ const router = Router();
 
 // Public match listing and details
 router.get("/", getAllMatches);
+router.get("/internal/demo-supervisor", demoSupervisorController);
+
 router.get("/:id", getMatchById);
 
 // Admin-only match creation
@@ -41,7 +43,5 @@ router.post(
   authorizeRoles("ADMIN"),
   stopMatchSimulation
 );
-
-router.get("/internal/demo-supervisor", demoSupervisorController);
 
 export default router;
